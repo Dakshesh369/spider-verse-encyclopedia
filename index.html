@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spider-Verse Encyclopedia</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8192C;
+    --blue: #003DA6;
+    --dark: #060A14;
+    --darker: #020408;
+    --web-white: #E8E8E8;
+    --accent: #FF6B35;
+    --glow-red: rgba(232,25,44,0.5);
+    --glow-blue: rgba(0,61,166,0.5);
+    --card-bg: rgba(6,10,20,0.85);
+    --border: rgba(232,25,44,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--darker);
+    color: var(--web-white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 20px; height: 20px;
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s, background 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-dot {
+    width: 6px; height: 6px;
+    background: var(--red);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* WEB BACKGROUND */
+  .web-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .web-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,61,166,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(232,25,44,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 50% 50%, rgba(6,10,20,0.95) 0%, transparent 100%);
+  }
+  .web-canvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0.12;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero-bg-rings {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+    animation: ringPulse 4s ease-in-out infinite;
+  }
+  .ring:nth-child(1) { width: 300px; height: 300px; border-color: rgba(232,25,44,0.4); animation-delay: 0s; }
+  .ring:nth-child(2) { width: 500px; height: 500px; border-color: rgba(0,61,166,0.3); animation-delay: 0.5s; }
+  .ring:nth-child(3) { width: 700px; height: 700px; border-color: rgba(232,25,44,0.2); animation-delay: 1s; }
+  .ring:nth-child(4) { width: 900px; height: 900px; border-color: rgba(0,61,166,0.15); animation-delay: 1.5s; }
+  .ring:nth-child(5) { width: 1100px; height: 1100px; border-color: rgba(232,25,44,0.08); animation-delay: 2s; }
+
+  @keyframes ringPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.6; }
+  }
+
+  .hero-content {
+    text-align: center;
+    z-index: 2;
+    position: relative;
+    padding: 2rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.4em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideDown 1s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 15vw, 13rem);
+    line-height: 0.85;
+    letter-spacing: -0.02em;
+    animation: fadeSlideUp 1s ease 0.3s forwards;
+    opacity: 0;
+    position: relative;
+  }
+
+  .hero-title .spider { color: var(--red); display: block; }
+  .hero-title .verse {
+    color: var(--blue);
+    -webkit-text-stroke: 2px var(--blue);
+    display: block;
+    filter: drop-shadow(0 0 40px var(--glow-blue));
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: rgba(232,232,232,0.6);
+    margin-top: 1.5rem;
+    text-transform: uppercase;
+    animation: fadeSlideUp 1s ease 0.6s forwards;
+    opacity: 0;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    margin-top: 3rem;
+    animation: fadeSlideUp 1s ease 0.9s forwards;
+    opacity: 0;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--red);
+    line-height: 1;
+    filter: drop-shadow(0 0 20px var(--glow-red));
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: rgba(232,232,232,0.5);
+    text-transform: uppercase;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: bounce 2s ease infinite;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: rgba(232,232,232,0.4);
+    text-align: center;
+    z-index: 2;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    margin: 0.5rem auto 0;
+    animation: lineGrow 2s ease infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+  @keyframes lineGrow { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(2,4,8,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.1em;
+    color: var(--web-white);
+  }
+  .nav-logo span { color: var(--red); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: rgba(232,232,232,0.6);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -3px; left: 0; right: 0;
+    height: 1px;
+    background: var(--red);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+  .nav-links a:hover { color: var(--web-white); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  /* SECTION STYLES */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    margin-bottom: 4rem;
+  }
+  .section-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 0.9;
+    letter-spacing: 0.03em;
+  }
+  .section-title em {
+    font-style: normal;
+    color: var(--blue);
+    -webkit-text-stroke: 1px var(--blue);
+  }
+
+  /* SPIDER-MAN INFO CARD (MAIN) */
+  .main-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .main-info::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--red), var(--blue));
+  }
+  .main-info::after {
+    content: 'EARTH-616';
+    position: absolute;
+    top: 1.5rem; right: 2rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: rgba(232,25,44,0.6);
+  }
+
+  .info-spider-symbol {
+    font-size: 14rem;
+    line-height: 1;
+    text-align: center;
+    filter: drop-shadow(0 0 60px rgba(232,25,44,0.4));
+    animation: symbolFloat 6s ease-in-out infinite;
+  }
+  @keyframes symbolFloat {
+    0%,100%{transform:translateY(0) rotate(0deg)}
+    50%{transform:translateY(-15px) rotate(3deg)}
+  }
+
+  .info-text h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .info-text .real-name {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: rgba(232,232,232,0.5);
+    margin-bottom: 1.5rem;
+  }
+  .info-text p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(232,232,232,0.75);
+    margin-bottom: 1.5rem;
+    font-weight: 300;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .info-item {
+    background: rgba(232,25,44,0.05);
+    border: 1px solid rgba(232,25,44,0.15);
+    padding: 0.75rem 1rem;
+    border-radius: 2px;
+  }
+  .info-item-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+  .info-item-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--web-white);
+  }
+
+  /* POWERS */
+  .powers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .power-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+    cursor: pointer;
+  }
+  .power-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--red);
+  }
+  .power-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--red), var(--blue));
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+  .power-card:hover::before { transform: scaleX(1); }
+
+  .power-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    filter: drop-shadow(0 0 10px rgba(232,25,44,0.5));
+  }
+  .power-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.05em;
+    color: var(--web-white);
+    margin-bottom: 0.5rem;
+  }
+  .power-desc {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: rgba(232,232,232,0.55);
+    font-weight: 300;
+  }
+  .power-level {
+    margin-top: 1rem;
+    height: 3px;
+    background: rgba(232,232,232,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .power-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--red), var(--blue));
+    border-radius: 2px;
+    transition: width 1.5s ease;
+  }
+
+  /* VARIANTS SECTION */
+  .variants-filter {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+  .filter-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: rgba(232,232,232,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--red);
+    color: var(--web-white);
+    background: rgba(232,25,44,0.1);
+  }
+
+  .variants-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .variant-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(232,232,232,0.08);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.35s ease;
+    border-radius: 2px;
+  }
+  .variant-card:hover {
+    border-color: var(--red);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(232,25,44,0.2);
+  }
+
+  .variant-header {
+    padding: 1.5rem 1.5rem 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .variant-earth {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--red);
+    background: rgba(232,25,44,0.1);
+    padding: 0.25rem 0.6rem;
+    border: 1px solid rgba(232,25,44,0.3);
+  }
+  .variant-universe {
+    font-size: 0.7rem;
+    color: rgba(232,232,232,0.4);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .variant-symbol {
+    font-size: 4.5rem;
+    text-align: center;
+    padding: 1.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 0 20px rgba(232,25,44,0.3));
+    transition: filter 0.3s, transform 0.3s;
+  }
+  .variant-card:hover .variant-symbol {
+    filter: drop-shadow(0 0 30px rgba(232,25,44,0.7));
+    transform: scale(1.1);
+  }
+
+  .variant-body { padding: 0 1.5rem 1.5rem; }
+  .variant-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.05em;
+    color: var(--web-white);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .variant-alter {
+    font-size: 0.75rem;
+    font-family: 'Share Tech Mono', monospace;
+    color: rgba(232,232,232,0.4);
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.15em;
+  }
+  .variant-desc {
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: rgba(232,232,232,0.6);
+    font-weight: 300;
+    margin-bottom: 1rem;
+  }
+
+  .variant-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .variant-tag {
+    font-size: 0.65rem;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid rgba(0,61,166,0.4);
+    color: rgba(0,61,166,0.9);
+    background: rgba(0,61,166,0.08);
+  }
+
+  .variant-stripe {
+    height: 3px;
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  /* ABILITIES TABLE */
+  .abilities-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    position: relative;
+  }
+  .abilities-section::before {
+    content: '◆';
+    position: absolute;
+    top: -1px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--red);
+    color: var(--dark);
+    padding: 0 0.5rem;
+    font-size: 0.6rem;
+  }
+
+  .stat-bars { display: flex; flex-direction: column; gap: 1.5rem; }
+  .stat-bar-item { display: grid; grid-template-columns: 180px 1fr 50px; align-items: center; gap: 1rem; }
+  .stat-bar-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: rgba(232,232,232,0.6);
+    text-transform: uppercase;
+  }
+  .stat-bar-track {
+    height: 4px;
+    background: rgba(232,232,232,0.07);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    position: relative;
+    transition: width 2s ease;
+  }
+  .stat-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: -2px;
+    width: 8px; height: 8px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 10px white;
+  }
+  .stat-bar-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    color: var(--red);
+    text-align: right;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 3rem;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--red), var(--blue), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 3rem;
+    padding-left: 2rem;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -3.4rem; top: 0.3rem;
+    width: 10px; height: 10px;
+    background: var(--red);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--glow-red);
+  }
+  .timeline-year {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.25rem;
+  }
+  .timeline-event {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--web-white);
+    margin-bottom: 0.25rem;
+  }
+  .timeline-detail {
+    font-size: 0.85rem;
+    color: rgba(232,232,232,0.5);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* ENEMIES */
+  .enemies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .enemy-card {
+    background: rgba(10,4,8,0.8);
+    border: 1px solid rgba(232,25,44,0.12);
+    padding: 1.5rem;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .enemy-card:hover {
+    border-color: var(--red);
+    background: rgba(232,25,44,0.05);
+  }
+  .enemy-card::after {
+    content: '⚡';
+    position: absolute;
+    right: 1rem; top: 1rem;
+    font-size: 0.8rem;
+    opacity: 0.3;
+  }
+  .enemy-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    color: var(--red);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+  .enemy-real { font-size: 0.7rem; color: rgba(232,232,232,0.3); font-family: 'Share Tech Mono', monospace; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+  .enemy-desc { font-size: 0.82rem; color: rgba(232,232,232,0.55); line-height: 1.55; font-weight: 300; }
+
+  /* SEARCH */
+  .search-wrap {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto 4rem;
+  }
+  .search-input {
+    width: 100%;
+    background: rgba(6,10,20,0.9);
+    border: 1px solid var(--border);
+    color: var(--web-white);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    padding: 1rem 3rem 1rem 1.5rem;
+    outline: none;
+    transition: border-color 0.2s;
+    border-radius: 2px;
+  }
+  .search-input:focus { border-color: var(--red); }
+  .search-input::placeholder { color: rgba(232,232,232,0.2); }
+  .search-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(232,25,44,0.6);
+    font-size: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    background: rgba(2,4,8,0.8);
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    letter-spacing: 0.15em;
+    color: var(--red);
+    filter: drop-shadow(0 0 20px var(--glow-red));
+    margin-bottom: 1rem;
+  }
+  .footer-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: rgba(232,232,232,0.25);
+    text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--red), transparent);
+    margin: 2rem 0;
+    opacity: 0.4;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--dark);
+    border: 1px solid var(--border);
+    max-width: 700px;
+    width: 100%;
+    padding: 3rem;
+    position: relative;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 2px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--web-white);
+    width: 36px; height: 36px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .modal-close:hover { background: var(--red); border-color: var(--red); }
+  .modal-earth { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; letter-spacing: 0.35em; color: var(--red); margin-bottom: 0.5rem; }
+  .modal-name { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--web-white); letter-spacing: 0.05em; line-height: 1; margin-bottom: 0.5rem; }
+  .modal-alter { font-size: 0.85rem; font-family: 'Share Tech Mono', monospace; color: rgba(232,232,232,0.4); margin-bottom: 1.5rem; letter-spacing: 0.15em; }
+  .modal-symbol { font-size: 6rem; text-align: center; margin-bottom: 1.5rem; filter: drop-shadow(0 0 30px rgba(232,25,44,0.5)); }
+  .modal-section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--red); letter-spacing: 0.1em; margin-bottom: 0.75rem; margin-top: 1.5rem; }
+  .modal-desc { font-size: 0.9rem; line-height: 1.7; color: rgba(232,232,232,0.7); font-weight: 300; }
+  .modal-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+  .modal-fact { background: rgba(232,25,44,0.05); border: 1px solid rgba(232,25,44,0.15); padding: 0.75rem; border-radius: 2px; }
+  .modal-fact-label { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--red); margin-bottom: 0.25rem; }
+  .modal-fact-val { font-size: 0.9rem; font-weight: 600; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--darker); }
+  ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .main-info { grid-template-columns: 1fr; padding: 2rem; }
+    .stat-bar-item { grid-template-columns: 120px 1fr 40px; }
+    .hero-stats { gap: 2rem; }
+    section { padding: 4rem 1.5rem; }
+    .modal { padding: 2rem; }
+    .modal-facts { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- WEB BACKGROUND -->
+<div class="web-bg">
+  <canvas class="web-canvas" id="webCanvas"></canvas>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SPIDER<span>-VERSE</span></div>
+  <ul class="nav-links">
+    <li><a href="#origin">Origin</a></li>
+    <li><a href="#powers">Powers</a></li>
+    <li><a href="#variants">Variants</a></li>
+    <li><a href="#enemies">Enemies</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-rings">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">// Marvel Multiverse Database</div>
+    <h1 class="hero-title">
+      <span class="spider">Spider</span>
+      <span class="verse">-Verse</span>
+    </h1>
+    <p class="hero-subtitle">Encyclopedia of every wall-crawler across every universe</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">1962</div>
+        <div class="stat-label">Year Created</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Universes</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Spiders</div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    SCROLL DOWN
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- ORIGIN / MAIN INFO -->
+<section id="origin">
+  <div class="section-header reveal">
+    <div class="section-tag">// The Original</div>
+    <h2 class="section-title">The Amazing<br><em>Spider-Man</em></h2>
+  </div>
+  <div class="main-info reveal">
+    <div class="info-spider-symbol">🕷️</div>
+    <div class="info-text">
+      <h2>Spider-Man</h2>
+      <div class="real-name">// PETER BENJAMIN PARKER · EARTH-616</div>
+      <p>A nerdy, science-loving teenager from Queens, New York, Peter Parker was bitten by a radioactive spider during a school field trip to Oscorp's laboratories. The bite granted him superhuman abilities — and a lesson in responsibility that would define his life forever.</p>
+      <p>After failing to stop a thief who later murdered his Uncle Ben, Parker adopted the mantra that would make him Marvel's greatest hero: <strong>"With great power, there must also come great responsibility."</strong></p>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-item-label">Real Name</div>
+          <div class="info-item-value">Peter Benjamin Parker</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Universe</div>
+          <div class="info-item-value">Earth-616</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Created By</div>
+          <div class="info-item-value">Stan Lee & Steve Ditko</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">First Appearance</div>
+          <div class="info-item-value">Amazing Fantasy #15 (1962)</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Base of Operations</div>
+          <div class="info-item-value">New York City</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Affiliation</div>
+          <div class="info-item-value">Avengers, Spider-Society</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Occupation</div>
+          <div class="info-item-value">Photographer, Scientist</div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-label">Spider Origin</div>
+          <div class="info-item-value">Radioactive Spider Bite</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POWERS -->
+<section id="powers">
+  <hr class="divider">
+  <div class="section-header reveal">
+    <div class="section-tag">// Abilities</div>
+    <h2 class="section-title">Powers &<br><em>Capabilities</em></h2>
+  </div>
+  <div class="powers-grid">
+    <div class="power-card reveal">
+      <span class="power-icon">🕸️</span>
+      <div class="power-name">Web-Slinging</div>
+      <div class="power-desc">Peter's self-invented web-shooters fire synthetic web fluid capable of supporting immense weight, used for swinging, binding enemies, and constructing structures.</div>
+      <div class="power-level"><div class="power-fill" style="width:90%"></div></div>
+    </div>
+    <div class="power-card reveal">
+      <span class="power-icon">🦸</span>
+      <div class="power-name">Superhuman Strength</div>
+      <div class="power-desc">Can lift approximately 10 tons under normal conditions. Proportional to the strength of a spider, allowing feats of incredible physical power.</div>
+      <div class="power-level"><div class="power-fill" style="width:85%"></div></div>
+    </div>
+    <div class="power-card reveal">
+      <span class="power-icon">⚡</span>
+      <div class="power-name">Spider-Sense</div>
+      <div class="power-desc">A precognitive "danger sense" that tingles when a threat approaches — granting near-perfect reaction time and the ability to avoid attacks milliseconds before impact.</div>
+      <div class="power-level"><div class="power-fill" style="width:95%"></div></div>
+    </div>
+    <div class="power-card reveal">
+      <span class="power-icon">🧗</span>
+      <div class="power-name">Wall-Crawling</div>
+      <div class="power-desc">Can cling to virtually any surface using microscopic hairs (setae) on his hands and feet, allowing movement across walls, ceilings, and glass at full speed.</div>
+      <div class="power-level"><div class="power-fill" style="width:100%"></div></div>
+    </div>
+    <div class="power-card reveal">
+      <span class="power-icon">🏃</span>
+      <div class="power-name">Enhanced Agility</div>
+      <div class="power-desc">Reflexes and agility that far surpass peak human athletes. Can perform impossible acrobatics mid-swing and dodge gunfire at close range with ease.</div>
+      <div class="power-level"><div class="power-fill" style="width:92%"></div></div>
+    </div>
+    <div class="power-card reveal">
+      <span class="power-icon">🔬</span>
+      <div class="power-name">Genius Intellect</div>
+      <div class="power-desc">A prodigy in science, engineering, and chemistry. Invented his own web-shooters and formula as a teenager. Holds multiple advanced degrees in physics.</div>
+      <div class="power-level"><div class="power-fill" style="width:88%"></div></div>
+    </div>
+  </div>
+
+  <hr class="divider" style="margin-top:4rem">
+  <div class="abilities-section reveal" style="margin-top:3rem">
+    <div class="section-tag" style="margin-bottom:2rem">// Attribute Matrix</div>
+    <div class="stat-bars">
+      <div class="stat-bar-item">
+        <div class="stat-bar-label">Strength</div>
+        <div class="stat-bar-track"><div class="power-fill stat-bar-fill" style="width:80%; background: linear-gradient(to right,#E8192C,#003DA6)"></div></div>
+        <div class="stat-bar-val">80</div>
+      </div>
+      <div class="stat-bar-item">
+        <div class="stat-bar-label">Speed</div>
+        <div class="stat-bar-track"><div class="power-fill stat-bar-fill" style="width:75%; background: linear-gradient(to right,#E8192C,#003DA6)"></div></div>
+        <div class="stat-bar-val">75</div>
+      </div>
+      <div class="stat-bar-item">
+        <div class="stat-bar-label">Intelligence</div>
+        <div class="stat-bar-track"><div class="power-fill stat-bar-fill" style="width:90%; background: linear-gradient(to right,#E8192C,#003DA6)"></div></div>
+        <div class="stat-bar-val">90</div>
+      </div>
+      <div class="stat-bar-item">
+        <div class="stat-bar-label">Durability</div>
+        <div class="stat-bar-track"><div class="power-fill stat-bar-fill" style="width:68%; background: linear-gradient(to right,#E8192C,#003DA6)"></div></div>
+        <div class="stat-bar-val">68</div>
+      </div>
+      <div class="stat-bar-item">
+        <div class="stat-bar-label">Agility</div>
+        <div class="stat-bar-track"><div class="power-fill stat-bar-fill" style="width:95%; background: linear-gradient(to right,#E8192C,#003DA6)"></div></div>
+        <div class="stat-bar-val">95</div>
+      </div>
+      <div class="stat-bar-item">
+        <div class="stat-bar-label">Spider-Sense</div>
+        <div class="stat-bar-track"><div class="power-fill stat-bar-fill" style="width:97%; background: linear-gradient(to right,#E8192C,#003DA6)"></div></div>
+        <div class="stat-bar-val">97</div>
+      </div>
+      <div class="stat-bar-item">
+        <div class="stat-bar-label">Combat</div>
+        <div class="stat-bar-track"><div class="power-fill stat-bar-fill" style="width:82%; background: linear-gradient(to right,#E8192C,#003DA6)"></div></div>
+        <div class="stat-bar-val">82</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VARIANTS -->
+<section id="variants">
+  <hr class="divider">
+  <div class="section-header reveal">
+    <div class="section-tag">// Multiverse Database</div>
+    <h2 class="section-title">Spider<br><em>Variants</em></h2>
+  </div>
+
+  <div class="search-wrap reveal">
+    <input class="search-input" type="text" id="variantSearch" placeholder="Search variants, universes, names...">
+    <span class="search-icon">🔍</span>
+  </div>
+
+  <div class="variants-filter reveal">
+    <button class="filter-btn active" onclick="filterVariants('all', this)">All Universes</button>
+    <button class="filter-btn" onclick="filterVariants('film', this)">Film / Animation</button>
+    <button class="filter-btn" onclick="filterVariants('comic', this)">Comics</button>
+    <button class="filter-btn" onclick="filterVariants('future', this)">Future/Alt</button>
+    <button class="filter-btn" onclick="filterVariants('female', this)">Spider-Women</button>
+  </div>
+
+  <div class="variants-grid" id="variantsGrid"></div>
+</section>
+
+<!-- ENEMIES -->
+<section id="enemies">
+  <hr class="divider">
+  <div class="section-header reveal">
+    <div class="section-tag">// Rogues Gallery</div>
+    <h2 class="section-title">Greatest<br><em>Enemies</em></h2>
+  </div>
+  <div class="enemies-grid">
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Green Goblin</div>
+      <div class="enemy-real">Norman Osborn</div>
+      <div class="enemy-desc">Spider-Man's greatest nemesis. A genius industrialist transformed by his own serum into a cackling madman on a glider. Responsible for Gwen Stacy's death.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Doctor Octopus</div>
+      <div class="enemy-real">Otto Octavius</div>
+      <div class="enemy-desc">A nuclear physicist fused to four mechanical tentacle arms after a lab accident. One of Spidey's most intellectually matched foes — once even stole his body.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Venom</div>
+      <div class="enemy-real">Eddie Brock / Symbiote</div>
+      <div class="enemy-desc">An alien symbiote that first bonded with Parker, then found a new host. Shares all of Spider-Man's powers and is immune to his spider-sense.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Carnage</div>
+      <div class="enemy-real">Cletus Kasady</div>
+      <div class="enemy-desc">Offspring of the Venom symbiote bonded to a serial killer. More chaotic and violent than Venom, with shapeshifting red tendrils as a signature weapon.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">The Vulture</div>
+      <div class="enemy-real">Adrian Toomes</div>
+      <div class="enemy-desc">An elderly engineer who built electromagnetic wings that grant flight and superhuman strength. One of Spider-Man's oldest recurring adversaries.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Electro</div>
+      <div class="enemy-real">Maxwell Dillon</div>
+      <div class="enemy-desc">Struck by lightning while repairing power lines, Dillon gained the ability to control and project electricity — making him a shocking opponent in every fight.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">The Sandman</div>
+      <div class="enemy-real">Flint Marko</div>
+      <div class="enemy-desc">Molecularly fused with sand during a nuclear test, Marko can transform his body into any shape using millions of sand particles — nearly impossible to defeat physically.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Rhino</div>
+      <div class="enemy-real">Aleksei Sytsevich</div>
+      <div class="enemy-desc">A low-level criminal bonded to a polymer suit that grants him superhuman strength and durability. Known for brute force attacks and an impenetrable hide.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Mysterio</div>
+      <div class="enemy-real">Quentin Beck</div>
+      <div class="enemy-desc">A special effects wizard and former stuntman who uses illusions and technology to fight. One of Spider-Man's most psychologically disturbing enemies.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Kingpin</div>
+      <div class="enemy-real">Wilson Fisk</div>
+      <div class="enemy-desc">The undisputed crime lord of New York City. Despite having no powers, Fisk's intelligence, resources, and physical might make him one of Spidey's most dangerous foes.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">Scorpion</div>
+      <div class="enemy-real">Mac Gargan</div>
+      <div class="enemy-desc">Created specifically to destroy Spider-Man, Gargan wears a mechanical scorpion suit with a powerful toxic tail — a creation that spiraled beyond his employer's control.</div>
+    </div>
+    <div class="enemy-card reveal">
+      <div class="enemy-name">The Lizard</div>
+      <div class="enemy-real">Dr. Curtis Connors</div>
+      <div class="enemy-desc">A former friend of Peter Parker who transformed himself using reptilian DNA in a failed attempt to regrow his lost arm. Struggles constantly with his bestial alter ego.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <hr class="divider">
+  <div class="section-header reveal">
+    <div class="section-tag">// Origin Story</div>
+    <h2 class="section-title">Key<br><em>Moments</em></h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-year">1962</div>
+      <div class="timeline-event">Amazing Fantasy #15 — The Birth of Spider-Man</div>
+      <div class="timeline-detail">Stan Lee and Steve Ditko introduce Peter Parker, a shy, bullied science student at Midtown High. He's bitten by a radioactive spider at a science exhibit and gains superhuman powers.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">1962</div>
+      <div class="timeline-event">The Death of Uncle Ben</div>
+      <div class="timeline-detail">After his new powers, Peter selfishly lets a thief escape — only for that same thief to murder his Uncle Ben hours later. This tragedy defines Spider-Man's entire moral code.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">1963</div>
+      <div class="timeline-event">The Amazing Spider-Man #1</div>
+      <div class="timeline-detail">Peter gets his own series. He joins the Fantastic Four (unsuccessfully), battles Chameleon, and begins his double life as Peter Parker — Daily Bugle photographer and masked hero.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">1973</div>
+      <div class="timeline-event">The Night Gwen Stacy Died</div>
+      <div class="timeline-detail">One of comics' most defining tragedies. The Green Goblin throws Peter's girlfriend Gwen Stacy off the George Washington Bridge. Spider-Man's web catches her — but it's too late.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">1984</div>
+      <div class="timeline-event">The Black Suit Saga</div>
+      <div class="timeline-detail">Peter bonds with an alien symbiote during Secret Wars, gaining a sleek black costume. He later discovers the suit is sentient and trying to permanently bond with him, forcing its removal.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">1988</div>
+      <div class="timeline-event">Venom First Appears</div>
+      <div class="timeline-detail">The symbiote bonds with Eddie Brock, creating Venom — Spider-Man's most personal and terrifying enemy, one that knows his secret identity and is immune to his spider-sense.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">2001</div>
+      <div class="timeline-event">Ultimate Spider-Man — Miles Morales' Universe Born</div>
+      <div class="timeline-detail">Brian Michael Bendis launches Ultimate Spider-Man, reimagining Peter Parker for a new generation in Earth-1610. This universe would later birth Miles Morales as the successor.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">2011</div>
+      <div class="timeline-event">The Death of Peter Parker (Earth-1610)</div>
+      <div class="timeline-detail">In the Ultimate universe, Peter Parker dies heroically stopping the Sinister Six — making way for Miles Morales to take up the spider-mantle.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">2018</div>
+      <div class="timeline-event">Into the Spider-Verse</div>
+      <div class="timeline-detail">Sony's animated film brings the multiverse concept to mainstream audiences, introducing Miles Morales, Gwen Stacy (Ghost-Spider), Spider-Man Noir, Peni Parker, and Spider-Ham alongside an older, washed-up Peter B. Parker.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">2021</div>
+      <div class="timeline-event">No Way Home — The Live-Action Multiverse</div>
+      <div class="timeline-detail">Tom Holland's Spider-Man casts a spell that tears open the multiverse, bringing in villains and then the Tobey Maguire and Andrew Garfield versions of the hero — uniting three cinematic Spider-Men for the first time.</div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-year">2023</div>
+      <div class="timeline-event">Across the Spider-Verse</div>
+      <div class="timeline-detail">Miles Morales faces the Spider-Society, a multiverse organization led by Miguel O'Hara (Spider-Man 2099), and confronts what it truly means to be Spider-Man when the system itself says he shouldn't exist.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">🕷️</div>
+  <div class="footer-text">Spider-Verse Encyclopedia · With Great Power Comes Great Responsibility</div>
+  <div class="footer-text" style="margin-top:0.5rem; opacity:0.5">Characters © Marvel Comics · Fan-made Encyclopedia</div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open')">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ==================== CURSOR ====================
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+let mx = 0, my = 0, cx = 0, cy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursorDot.style.left = mx+'px'; cursorDot.style.top = my+'px'; });
+function animCursor() {
+  cx += (mx-cx)*0.15; cy += (my-cy)*0.15;
+  cursor.style.left = cx+'px'; cursor.style.top = cy+'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+// ==================== WEB CANVAS ====================
+const canvas = document.getElementById('webCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = document.body.scrollHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function drawWeb() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = 'rgba(232,25,44,0.5)';
+  ctx.lineWidth = 0.5;
+  const cols = Math.ceil(canvas.width / 80);
+  const rows = Math.ceil(canvas.height / 80);
+  // Grid lines
+  for (let i = 0; i <= cols; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * 80, 0);
+    ctx.lineTo(i * 80, canvas.height);
+    ctx.stroke();
+  }
+  for (let j = 0; j <= rows; j++) {
+    ctx.beginPath();
+    ctx.moveTo(0, j * 80);
+    ctx.lineTo(canvas.width, j * 80);
+    ctx.stroke();
+  }
+  // Diagonal web lines
+  ctx.strokeStyle = 'rgba(0,61,166,0.3)';
+  for (let i = -rows; i <= cols+rows; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i*80, 0);
+    ctx.lineTo(i*80 + canvas.height, canvas.height);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(i*80, 0);
+    ctx.lineTo(i*80 - canvas.height, canvas.height);
+    ctx.stroke();
+  }
+  // Spider web radial from corners
+  const drawRadial = (cx, cy, r) => {
+    for (let a = 0; a < Math.PI*2; a += Math.PI/8) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a)*r, cy + Math.sin(a)*r);
+      ctx.stroke();
+    }
+    for (let ri = 1; ri <= 5; ri++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, ri*60, 0, Math.PI*2);
+      ctx.stroke();
+    }
+  };
+  ctx.strokeStyle = 'rgba(232,25,44,0.2)';
+  ctx.lineWidth = 0.4;
+  drawRadial(0, 0, 400);
+  drawRadial(canvas.width, 0, 400);
+}
+drawWeb();
+
+// ==================== VARIANTS DATA ====================
+const variants = [
+  { id:1, name:'Miles Morales', alter:'Miles Morales', earth:'Earth-1610', universe:'Ultimate / Into The Spider-Verse', cat:'comic film', symbol:'🕷️', color:'#8B5CF6', desc:'A Brooklyn teenager bitten by a genetically engineered spider who inherits the Spider-Man mantle after Earth-1610\'s Peter Parker dies. Possesses unique powers: camouflage and a paralyzing venom blast.', tags:['Venom Blast','Camouflage','Web-Slinger'], appearance:'Ultimate Comics Spider-Man #1 (2011)', powers:'All standard spider-powers plus bio-electric venom blast and near-perfect invisibility.', affiliation:'Spider-Society, Champions' },
+  { id:2, name:'Spider-Gwen', alter:'Gwen Stacy', earth:'Earth-65', universe:'Comics / Into The Spider-Verse', cat:'comic film female', symbol:'🕸️', color:'#F472B6', desc:'In this universe, it was Gwen Stacy — not Peter Parker — who was bitten by the radioactive spider. She became Spider-Woman, also known as Ghost-Spider. A skilled drummer and natural athlete.', tags:['Ghost-Spider','Web-Slinger','Multiversal Traveler'], appearance:'Edge of Spider-Verse #2 (2014)', powers:'Standard spider-powers plus sonic drum-based fighting style and interdimensional travel device.', affiliation:'Spider-Society, Web-Warriors' },
+  { id:3, name:'Spider-Man 2099', alter:'Miguel O\'Hara', earth:'Earth-928', universe:'Future Marvel 2099', cat:'future comic', symbol:'🦅', color:'#1E40AF', desc:'A geneticist in the year 2099 who accidentally rewrites his DNA with a spider\'s genetic code. The Spider-Man of the future, with razor-sharp talons, organic web-spinners, and a ruthless edge.', tags:['Future Spider','Talons','Leader of Spider-Society'], appearance:'Amazing Spider-Man #365 (1992)', powers:'Spider-powers plus organic web-spinners, enhanced talons, and a cellular accelerator suit.', affiliation:'Spider-Society (Leader), Alchemax' },
+  { id:4, name:'Peter B. Parker', alter:'Peter Parker', earth:'Earth-616B', universe:'Into The Spider-Verse (Animated)', cat:'film', symbol:'🍕', color:'#F59E0B', desc:'An older, tired, washed-up Peter Parker who has lost everything — including MJ. Pulled into Miles Morales\' universe, he reluctantly becomes a mentor figure and rediscovers his heroic spark.', tags:['Veteran Spider','Reluctant Mentor','Classic'], appearance:'Spider-Man: Into the Spider-Verse (2018)', powers:'All classic spider-powers, slightly out of practice. Years of combat experience more than compensate.', affiliation:'Spider-Society' },
+  { id:5, name:'Spider-Man Noir', alter:'Peter Parker', earth:'Earth-90214', universe:'The Noir Universe (1930s)', cat:'comic film future', symbol:'🎩', color:'#374151', desc:'A dark, gritty Spider-Man set in 1930s Depression-era New York. Black-and-white world, trench coat, no sense of humor about crime. A detective-style Spider-Man who uses a tommy gun alongside webs.', tags:['Noir','1930s','Black & White'], appearance:'Spider-Man Noir #1 (2009)', powers:'Standard spider-powers adapted for street-level crime fighting in the 1930s.', affiliation:'Web-Warriors' },
+  { id:6, name:'Peni Parker', alter:'Peni Parker', earth:'Earth-14512', universe:'Anime / Mecha Universe', cat:'film future', symbol:'🤖', color:'#06B6D4', desc:'A young girl who pilots a psychically-powered spider mech (SP//dr) built by her father. She shares a psychic bond with a radioactive spider inside the suit. Anime-inspired aesthetic.', tags:['Mecha Pilot','SP//dr','Psychic Bond'], appearance:'Edge of Spider-Verse #5 (2014)', powers:'Psychic link to radioactive spider; control of the SP//dr mech suit with spider-based abilities.', affiliation:'Spider-Society' },
+  { id:7, name:'Spider-Ham', alter:'Peter Porker', earth:'Earth-8311', universe:'Anthropomorphic Universe', cat:'film comic', symbol:'🐷', color:'#EC4899', desc:'A cartoon pig bitten by a radioactive spider (Mary Jane Watson, who was a spider at the time) in an anthropomorphic universe where animals live like humans. Comedy at its finest.', tags:['Cartoon','Pig','Toon Physics'], appearance:'Marvel Tails #1 (1983)', powers:'Cartoon logic — can pull giant mallets from nowhere, immune to toon death, all spider-powers.', affiliation:'Web-Warriors' },
+  { id:8, name:'Spider-Woman', alter:'Jessica Drew', earth:'Earth-616', universe:'Main Marvel Universe', cat:'comic female', symbol:'🌸', color:'#BE185D', desc:'The original Spider-Woman, one of HYDRA\'s most dangerous agents who defected to S.H.I.E.L.D. Her powers differ from Parker\'s — she produces pheromones and bioelectric venom blasts naturally.', tags:['HYDRA Defector','Avenger','Original Spider-Woman'], appearance:'Marvel Spotlight #32 (1977)', powers:'Wall-crawling, superhuman strength, flight via glider wings, pheromone control, bioelectric blasts.', affiliation:'Avengers, S.H.I.E.L.D.' },
+  { id:9, name:'Silk', alter:'Cindy Moon', earth:'Earth-616', universe:'Main Marvel Universe', cat:'comic female', symbol:'🌙', color:'#7C3AED', desc:'Bitten by the same radioactive spider that bit Peter Parker, Cindy Moon was hidden away for years. Her organic web-spinning and enhanced spider-sense surpass even Peter\'s in raw power.', tags:['Same Spider Bite','Organic Webs','Silk Sense'], appearance:'Amazing Spider-Man #1 (2014)', powers:'Organic web-shooting from fingertips, enhanced speed, superior spider-sense, eidetic memory.', affiliation:'Spider-Society, S.H.I.E.L.D.' },
+  { id:10, name:'Superior Spider-Man', alter:'Otto Octavius', earth:'Earth-616', universe:'Main Marvel Universe', cat:'comic future', symbol:'🦾', color:'#DC2626', desc:'Doctor Octopus, dying of a deteriorating body, swapped minds with Peter Parker and lived as Spider-Man — declaring himself "superior." An anti-hero Spider-Man with no mercy for criminals.', tags:['Anti-Hero','Doc Ock\'s Mind','More Brutal'], appearance:'Amazing Spider-Man #700 (2012)', powers:'All Peter\'s spider-powers plus Doctor Octopus\' genius, ruthlessness, and robotic tentacles.', affiliation:'Avengers (briefly), Spider-Society' },
+  { id:11, name:'Ben Reilly', alter:'Ben Reilly', earth:'Earth-616', universe:'Main Marvel Universe', cat:'comic', symbol:'💀', color:'#0891B2', desc:'A perfect clone of Peter Parker created by the Jackal. After years of wandering as the Scarlet Spider, Ben temporarily became Spider-Man while Peter retired. A hero defined by identity crisis.', tags:['Clone','Scarlet Spider','Identity Crisis'], appearance:'Amazing Spider-Man #149 (1975)', powers:'Identical to Peter Parker\'s. Also created "Impact Webbing" and "Stingers" as unique weapons.', affiliation:'New Warriors (as Scarlet Spider)' },
+  { id:12, name:'Spider-Man (MCU)', alter:'Peter Parker', earth:'Earth-199999', universe:'Marvel Cinematic Universe', cat:'film', symbol:'🎒', color:'#EF4444', desc:'A 15-year-old Peter Parker from Queens, discovered by Tony Stark. The MCU\'s take is younger, more optimistic, and faces uniquely modern challenges including social media and multiversal incursions.', tags:['MCU','Tony Stark\'s Protégé','Iron Spider'], appearance:'Captain America: Civil War (2016)', powers:'Standard spider-powers plus access to Stark-tech suits with hundreds of modes and gadgets.', affiliation:'Avengers, S.H.I.E.L.D.' },
+  { id:13, name:'Tobey\'s Spider-Man', alter:'Peter Parker', earth:'Earth-96283', universe:'Raimi-Verse (2002 Films)', cat:'film', symbol:'🕷️', color:'#9333EA', desc:'The iconic Sam Raimi incarnation — a lovable, nerdy Peter Parker from a universe defined by dramatic Dutch angles, operatic emotion, and organic web-shooters that literally grow from his wrists.', tags:['Raimi-Verse','Organic Webs','No Way Home'], appearance:'Spider-Man (2002)', powers:'Standard spider-powers plus organic web-shooters — his webs come from his body, not a device.', affiliation:'None (solo hero)' },
+  { id:14, name:'Andrew\'s Spider-Man', alter:'Peter Parker', earth:'Earth-120703', universe:'The Amazing Spider-Man Films', cat:'film', symbol:'🦅', color:'#2563EB', desc:'A cooler, skateboarder Peter Parker in Sony\'s 2012 reboot. More emotionally complex, dealing with the mystery of his parents\' disappearance. His chemistry with Emma Stone\'s Gwen Stacy is unforgettable.', tags:['Mechanical Shooters','Parents\' Mystery','No Way Home'], appearance:'The Amazing Spider-Man (2012)', powers:'Standard spider-powers with mechanical web-shooters he engineers himself.', affiliation:'None (solo hero)' },
+  { id:15, name:'Spider-Man India', alter:'Pavitr Prabhakar', earth:'Earth-50101', universe:'Indian Comics Universe', cat:'comic future', symbol:'🪷', color:'#F97316', desc:'An Indian reimagining of Spider-Man set in Mumbai. A boy from a small village who receives his powers from an ancient yogi, Pavitr fights a version of the Green Goblin and local crime lords.', tags:['Mumbai','Ancient Powers','Cultural Reimagining'], appearance:'Spider-Man: India #1 (2004)', powers:'Standard spider-powers granted through ancient mystical means rather than a radioactive bite.', affiliation:'Spider-Society' },
+  { id:16, name:'Ghost-Spider', alter:'Gwen Stacy', earth:'Earth-65', universe:'Comics Canon Ghost-Spider', cat:'female comic', symbol:'👻', color:'#A78BFA', desc:'Post-Into The Spider-Verse, Gwen Stacy was rebranded as Ghost-Spider in the main comics. A multiversal adventurer who balances her superhero life with her passion for music in a punk band.', tags:['Punk Rock','Ghost-Spider','Multiversal'], appearance:'Ghost-Spider #1 (2019)', powers:'All spider-powers plus interdimensional portal watch, motorcycle, and combat training.', affiliation:'Web-Warriors, Champions' },
+];
+
+let currentFilter = 'all';
+let searchTerm = '';
+
+function renderVariants() {
+  const grid = document.getElementById('variantsGrid');
+  const filtered = variants.filter(v => {
+    const matchCat = currentFilter === 'all' || v.cat.includes(currentFilter);
+    const matchSearch = !searchTerm ||
+      v.name.toLowerCase().includes(searchTerm) ||
+      v.alter.toLowerCase().includes(searchTerm) ||
+      v.earth.toLowerCase().includes(searchTerm) ||
+      v.universe.toLowerCase().includes(searchTerm) ||
+      v.desc.toLowerCase().includes(searchTerm);
+    return matchCat && matchSearch;
+  });
+
+  grid.innerHTML = filtered.map(v => `
+    <div class="variant-card" onclick="openModal(${v.id})" style="cursor:pointer;">
+      <div class="variant-header">
+        <span class="variant-earth">${v.earth}</span>
+        <span class="variant-universe">${v.universe}</span>
+      </div>
+      <div class="variant-symbol" style="color:${v.color}">${v.symbol}</div>
+      <div class="variant-body">
+        <div class="variant-name">${v.name}</div>
+        <div class="variant-alter">// ${v.alter}</div>
+        <div class="variant-desc">${v.desc.substring(0,130)}...</div>
+        <div class="variant-tags">
+          ${v.tags.map(t => `<span class="variant-tag">${t}</span>`).join('')}
+        </div>
+        <div class="variant-stripe" style="background: linear-gradient(to right, ${v.color}, transparent)"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterVariants(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderVariants();
+}
+
+document.getElementById('variantSearch').addEventListener('input', e => {
+  searchTerm = e.target.value.toLowerCase().trim();
+  renderVariants();
+});
+
+function openModal(id) {
+  const v = variants.find(x => x.id === id);
+  if (!v) return;
+  document.getElementById('modalContent').innerHTML = `
+    <div class="modal-earth">${v.earth} · ${v.universe}</div>
+    <div class="modal-name">${v.name}</div>
+    <div class="modal-alter">// ${v.alter}</div>
+    <div class="modal-symbol" style="color:${v.color}">${v.symbol}</div>
+    <div class="modal-section-title">Biography</div>
+    <div class="modal-desc">${v.desc}</div>
+    <div class="modal-section-title">Powers & Abilities</div>
+    <div class="modal-desc">${v.powers}</div>
+    <div class="modal-facts">
+      <div class="modal-fact"><div class="modal-fact-label">First Appearance</div><div>${v.appearance}</div></div>
+      <div class="modal-fact"><div class="modal-fact-label">Affiliation</div><div>${v.affiliation}</div></div>
+      <div class="modal-fact"><div class="modal-fact-label">Earth Designation</div><div>${v.earth}</div></div>
+      <div class="modal-fact"><div class="modal-fact-label">Signature Traits</div><div>${v.tags.join(', ')}</div></div>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+}
+
+renderVariants();
+
+// ==================== SCROLL REVEAL ====================
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
